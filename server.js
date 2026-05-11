@@ -11724,8 +11724,9 @@ app.post('/api/sessions/:id/message', async (req, res) => {
   const replyResult = await generateBotReply(session, normalizedSellerText);
   updateSessionClaims(session, normalizedSellerText);
   session.meta.bot_turns += 1;
+  let reply = null;
   if (replyResult !== null) {
-    const reply = replyResult.reply;
+    reply = replyResult.reply;
     session.transcript.push({ role: 'bot', text: reply, ts: now(), reply_source: replyResult.reply_source, override_reason: replyResult.override_reason });
     sellerEntry.buyer_reply_outcome = 'replied';
     applyBuyerAcceptanceOutcome(session, sellerEntry, reply);
