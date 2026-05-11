@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8f2e9" />
+    <title>Mellow Sales Simulator</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'&gt;&lt;rect width='32' height='32' rx='6' fill='%23ff6f23'/&gt;&lt;text x='16' y='22' text-anchor='middle' font-family='Helvetica,Arial,sans-serif' font-weight='600' font-size='20' fill='%23f8f2e9'&gt;m&lt;/text&gt;&lt;/svg&gt;" />
+    <link rel="preload" href="/fonts/PPNeueWorld-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/SuisseIntl-Regular.woff2"  as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/SuisseIntl-Medium.woff2"   as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="styles.css?v=20260511" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <a class="app-brand-link sidebar-brand" href="/" aria-label="Go to Mellow Sales Simulator home">
+          <span class="mellow-logo mellow-logo--sm" aria-hidden="true">
+            <span class="mellow-logo__word">mellow</span>
+          </span>
+          <p class="sidebar-brand__title">Sales Simulator</p>
+        </a>
+
+        <nav class="sidebar-nav" aria-label="Primary navigation">
+          <div class="sidebar-group">
+            <button id="navRunBtn" class="sidebar-nav-btn is-active" type="button">Start</button>
+          </div>
+
+          <div class="sidebar-group">
+            <p class="sidebar-group-label">Insight</p>
+            <button id="openAnalyticsBtn" class="sidebar-nav-btn" type="button">Analytics</button>
+            <button id="openHistoryBtn" class="sidebar-nav-btn" type="button">History</button>
+          </div>
+
+          <div class="sidebar-group">
+            <p class="sidebar-group-label">System</p>
+            <button id="openDoctrineSettingsBtn" class="sidebar-nav-btn" type="button">Doctrine settings</button>
+            <button id="openSignalSettingsBtn" class="sidebar-nav-btn" type="button">Signal settings</button>
+            <button id="openPersonaSettingsBtn" class="sidebar-nav-btn" type="button">Persona settings</button>
+            <button id="createPersonaBtn" class="sidebar-nav-btn" type="button">Buyer scenarios</button>
+          </div>
+        </nav>
+
+      </aside>
+
+      <main class="content">
+        <section class="phase-panel" id="setupPanel">
+          <header class="panel-header">
+            <p class="phase-label">Workspace</p>
+            <h1>Prepare</h1>
+          </header>
+
+          <div class="launch-card">
+
+            <!-- ① Context strip: fast-select filters, secondary visual weight -->
+            <div class="setup-filter-strip">
+              <label class="field-group">
+                <span class="field-label">Side</span>
+                <select id="sideSelect" class="text-input setup-select"></select>
+              </label>
+              <label class="field-group">
+                <span class="field-label">Product</span>
+                <select id="productSelect" class="text-input setup-select"></select>
+              </label>
+              <label class="field-group">
+                <span class="field-label">Sales type</span>
+                <select id="scenarioDialogueTypeSelect" class="text-input setup-select"></select>
+              </label>
+              <label class="field-group">
+                <span class="field-label">Via</span>
+                <div class="setup-env-toggle" id="dialogueTypePicker">
+                  <button type="button" class="env-btn is-active" id="dialogueTypeMessenger">Messenger</button>
+                  <button type="button" class="env-btn" id="dialogueTypeEmail">Email</button>
+                </div>
+                <span id="dialogueTypeHint" class="hidden"></span>
+              </label>
+            </div>
+
+            <!-- ② Persona: group reads as prefix to persona, attached single row -->
+            <div class="setup-persona-row">
+              <label class="field-group setup-persona-row__group">
+                <span class="field-label">Group</span>
+                <select id="groupSelect" class="text-input setup-select"></select>
+              </label>
+              <label class="field-group setup-persona-row__persona" for="personaSelect">
+                <span class="field-label">Persona</span>
+                <select id="personaSelect" class="text-input setup-select persona-select">
+                  <option value="">Choose a persona...</option>
+                </select>
+              </label>
+            </div>
+
+            <p class="persona-summary muted hidden" id="selectedPersonaMeta"></p>
+
+            <!-- ③ Primary CTA -->
+            <div id="setupCta">
+              <div class="setup-cta-row">
+                <button id="runDetailsBtn" class="secondary-btn" type="button" disabled>Details</button>
+                <button id="startConversationBtn" class="launch-btn" disabled>Start simulation</button>
+              </div>
+              <div id="runDetailsPanel" class="run-details-body setup-cta-details hidden">
+                <div class="field-group">
+                  <p class="field-label">System prompt</p>
+                  <p class="preview-intro" id="selectedPersonaPrompt"></p>
+                </div>
+                <div class="field-group">
+                  <p class="field-label">Email behavior layer</p>
+                  <p class="preview-intro" id="selectedPersonaEmailPrompt"></p>
+                </div>
+                <div class="field-group">
+                  <p class="field-label">Required fields</p>
+                  <ul id="requiredFieldsList" class="required-fields-list"></ul>
+                </div>
+                <div id="signalBrief" class="hidden">
+                  <div class="signal-card" id="signalCard"></div>
+                </div>
+                <div class="detail-actions">
+                  <button id="editPersonaBtn" class="ghost-btn hidden" type="button">Edit persona</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ④ Additional settings -->
+            <div class="setup-secondary">
+              <details class="run-details" id="randomizerDetails">
+                <summary class="run-details-toggle">Signal &amp; randomizer</summary>
+                <div class="run-details-body" id="randomizerPanel">
+                  <label class="field-group">
+                    <span class="field-label">Signal type</span>
+                    <select id="signalTypeSelect" class="text-input"></select>
+                  </label>
+                  <label class="field-group">
+                    <span class="field-label">Signal variability</span>
+                    <select id="variabilitySelect" class="text-input">
+                      <option value="off">Off — same card every run</option>
+                      <option value="low">Low — slight variation</option>
+                      <option value="medium" selected>Medium — default</option>
+                      <option value="high">High — maximum variation</option>
+                    </select>
+                  </label>
+                  <div class="field-group">
+                    <p class="field-label">Signal pool</p>
+                    <div class="signal-type-grid">
+                      <label class="signal-type-label"><input class="signal-type-cb" type="checkbox" value="compliance_pressure" checked /> Compliance pressure (finance / review)</label>
+                      <label class="signal-type-label"><input class="signal-type-cb" type="checkbox" value="pain_signal" checked /> Operational payment failure</label>
+                      <label class="signal-type-label"><input class="signal-type-cb" type="checkbox" value="fundraising_diligence" checked /> Post-round diligence</label>
+                      <label class="signal-type-label"><input class="signal-type-cb" type="checkbox" value="team_scaling" checked /> Team scaling overload</label>
+                      <label class="signal-type-label"><input class="signal-type-cb" type="checkbox" value="operations_overload" checked /> Ops overload</label>
+                      <label class="signal-type-label"><input class="signal-type-cb" type="checkbox" value="finance_control_gap" checked /> Finance control gap</label>
+                      <label class="signal-type-label"><input class="signal-type-cb" type="checkbox" value="legal_review_trigger" checked /> Legal review trigger</label>
+                      <label class="signal-type-label"><input class="signal-type-cb" type="checkbox" value="outside_counsel_check" checked /> Outside counsel check</label>
+                    </div>
+                  </div>
+                  <label class="field-group">
+                    <span class="field-label">
+                      <input type="checkbox" id="randomFactorToggle" />
+                      Random interruption factor
+                    </span>
+                  </label>
+                  <div id="randomFactorPanel" class="hidden">
+                    <div class="prob-grid">
+                      <label class="field-group">
+                        <span class="field-label">Ghost (silence) %</span>
+                        <input id="ghostProbInput" class="text-input prob-input" type="number" min="0" max="100" value="15" />
+                      </label>
+                      <label class="field-group">
+                        <span class="field-label">Busy / no time %</span>
+                        <input id="busyProbInput" class="text-input prob-input" type="number" min="0" max="100" value="10" />
+                      </label>
+                      <label class="field-group">
+                        <span class="field-label">Write later / defer %</span>
+                        <input id="deferProbInput" class="text-input prob-input" type="number" min="0" max="100" value="10" />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </details>
+            </div>
+          </div>
+
+          <!-- hidden sentinels for JS compat -->
+          <h1 id="selectedPersonaName" class="hidden"></h1>
+          <div id="emptySetup" class="hidden"></div>
+        </section>
+
+        <section class="phase-panel hidden" id="settingsPanel">
+          <header class="panel-header">
+            <p class="phase-label">System</p>
+            <h1 id="settingsPanelTitle">Conversation doctrines</h1>
+          </header>
+
+          <div class="settings-layout">
+            <aside class="settings-sidebar">
+              <label class="field-group hidden" id="settingsLayerField">
+                <span class="field-label">Layer</span>
+                <select id="settingsLayerSelect" class="text-input">
+                  <option value="sides">Side</option>
+                  <option value="products">Product</option>
+                  <option value="dialogue_types">Dialogue type</option>
+                  <option value="environments">Environment</option>
+                  <option value="groups">Group</option>
+                </select>
+              </label>
+              <div class="settings-record-list hidden" id="settingsRecordList"></div>
+            </aside>
+
+            <section class="settings-main">
+              <div class="settings-grid hidden" id="legacyDoctrineSettings">
+                <form id="doctrineForm" class="launch-card doctrine-form">
+                  <div class="split-row">
+                    <div>
+                      <p class="phase-label">Doctrine editor</p>
+                      <h2 id="doctrineEditorTitle">Select a doctrine</h2>
+                    </div>
+                    <button id="saveDoctrineBtn" type="submit">Save doctrine</button>
+                  </div>
+
+                  <div class="split-grid split-grid--double">
+                    <label class="field-group">
+                      <span class="field-label">Label</span>
+                      <input id="doctrineLabel" name="label" class="text-input" />
+                    </label>
+                    <label class="field-group">
+                      <span class="field-label">Description</span>
+                      <input id="doctrineDescription" name="description" class="text-input" />
+                    </label>
+                  </div>
+
+                  <div class="split-grid split-grid--triple">
+                    <label class="field-group"><span class="field-label">Side</span><input id="doctrineSide" name="side" class="text-input" /></label>
+                    <label class="field-group"><span class="field-label">Product</span><input id="doctrineProduct" name="product" class="text-input" /></label>
+                    <label class="field-group"><span class="field-label">Group</span><input id="doctrineGroup" name="group_id" class="text-input" /></label>
+                  </div>
+
+                  <div class="split-grid split-grid--double">
+                    <label class="field-group"><span class="field-label">Dialogue types (one per line)</span><textarea id="doctrineDialogueTypes" class="text-input" rows="3"></textarea></label>
+                    <label class="field-group"><span class="field-label">Environments (one per line)</span><textarea id="doctrineEnvironments" class="text-input" rows="3"></textarea></label>
+                  </div>
+
+                  <label class="field-group"><span class="field-label">Objective</span><textarea id="doctrineObjective" class="text-input" rows="3"></textarea></label>
+                  <label class="field-group"><span class="field-label">Value frame</span><textarea id="doctrineValueFrame" class="text-input" rows="3"></textarea></label>
+                  <div class="split-grid split-grid--double">
+                    <label class="field-group"><span class="field-label">Proof policy (one per line)</span><textarea id="doctrineProofPolicy" class="text-input" rows="5"></textarea></label>
+                    <label class="field-group"><span class="field-label">Ask policy (one per line)</span><textarea id="doctrineAskPolicy" class="text-input" rows="5"></textarea></label>
+                  </div>
+                  <div class="split-grid split-grid--triple">
+                    <label class="field-group"><span class="field-label">Success criteria</span><textarea id="doctrineSuccessCriteria" class="text-input" rows="5"></textarea></label>
+                    <label class="field-group"><span class="field-label">Allowed moves</span><textarea id="doctrineAllowedMoves" class="text-input" rows="5"></textarea></label>
+                    <label class="field-group"><span class="field-label">Forbidden moves</span><textarea id="doctrineForbiddenMoves" class="text-input" rows="5"></textarea></label>
+                  </div>
+                  <label class="field-group"><span class="field-label">Tone rules</span><textarea id="doctrineToneRules" class="text-input" rows="3"></textarea></label>
+                </form>
+
+                <section class="run-insight-card doctrine-preview-card">
+                  <div class="run-insight-head">
+                    <p class="phase-label">Inheritance preview</p>
+                  </div>
+                  <div id="doctrineInheritancePreview" class="doctrine-preview-panel"></div>
+                </section>
+              </div>
+
+              <div class="settings-grid" id="sliceWorkbench">
+                <section class="launch-card doctrine-form">
+                  <div class="split-row">
+                    <div>
+                      <p class="phase-label">Unified slice filters</p>
+                      <h2 id="sliceWorkbenchTitle">Doctrine slice</h2>
+                    </div>
+                    <button id="saveSliceWorkbenchBtn" type="button">Save</button>
+                  </div>
+
+                  <div class="analytics-filters analytics-filters--extended">
+                    <select id="workbenchSideFilter" class="analytics-filter-select"></select>
+                    <select id="workbenchProductFilter" class="analytics-filter-select"></select>
+                    <select id="workbenchSalesTypeFilter" class="analytics-filter-select"></select>
+                    <select id="workbenchInstrumentFilter" class="analytics-filter-select"></select>
+                    <select id="workbenchPersonaModeFilter" class="analytics-filter-select">
+                      <option value="general">General</option>
+                      <option value="group">Persona group</option>
+                      <option value="persona">Persona</option>
+                    </select>
+                    <select id="workbenchGroupFilter" class="analytics-filter-select"></select>
+                    <select id="workbenchPersonaFilter" class="analytics-filter-select"></select>
+                    <select id="workbenchSignalTypeFilter" class="analytics-filter-select"></select>
+                  </div>
+
+                  <p class="muted" id="sliceWorkbenchMeta">Choose a slice to edit doctrine or signal guidance.</p>
+                  <div id="sliceWorkbenchEditor"></div>
+                </section>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="phase-panel phase-panel--conversation hidden" id="runPanel">
+          <header class="panel-header run-header">
+            <p class="phase-label">Workspace</p>
+            <h1>Conversation</h1>
+            <p class="run-meta-strip muted">
+              <span id="runMetaPersona">Preparing</span>
+              <span class="run-meta-sep" aria-hidden="true">·</span>
+              <span id="channelBadge" class="channel-badge channel-badge--messenger">Messenger</span>
+              <span class="run-meta-sep" aria-hidden="true">·</span>
+              <span id="runStatus">Preparing</span>
+            </p>
+          </header>
+
+          <!-- hidden compat stubs — JS references these but they must not render -->
+          <div id="progressRail" class="hidden" role="list" aria-hidden="true"></div>
+          <p id="progressStageMeta" class="hidden"></p>
+          <span id="runSignalCard" class="hidden" aria-hidden="true">
+            <span id="runSignalBadge"></span>
+            <span id="runSignalPanel"></span>
+          </span>
+
+          <div class="run-thread-column">
+            <div id="transcript" class="run-thread" role="log" aria-live="polite" aria-label="Conversation thread"></div>
+
+            <div class="run-composer-slot" id="runComposerSlot">
+              <form id="messageForm" class="run-composer">
+                <label class="visually-hidden" for="messageInput">Your message</label>
+                <textarea id="messageInput" class="run-composer__textarea" rows="3" placeholder="Write your next move…"></textarea>
+                <div class="run-composer__row">
+                  <button type="button" id="suggestBtn" class="ghost-btn run-composer__hint" aria-label="Hint">
+                    <span class="run-composer__hint-glyph" aria-hidden="true">✦</span>
+                    <span class="run-composer__hint-label">Hint</span>
+                  </button>
+                  <button type="submit" id="sendBtn" class="launch-btn run-composer__send" aria-label="Send">Send</button>
+                </div>
+                <p id="hintNote" class="run-composer__hint-note muted hidden"></p>
+
+                <details class="run-composer__advanced">
+                  <summary>Show controls</summary>
+                  <div class="run-composer__advanced-body">
+                    <label class="run-composer__field">
+                      <span class="run-composer__field-label">Hint language</span>
+                      <select id="hintLangSelect" class="hint-lang-select">
+                        <option value="ru" selected>Русский</option>
+                        <option value="en">English</option>
+                      </select>
+                    </label>
+                    <div class="composer-chip-group">
+                      <span class="composer-chip-label">Move type</span>
+                      <button type="button" class="composer-chip is-active" data-move-type="clarify">Clarify</button>
+                      <button type="button" class="composer-chip" data-move-type="prove">Prove</button>
+                      <button type="button" class="composer-chip" data-move-type="ask">Ask narrowly</button>
+                    </div>
+                    <div class="composer-chip-group">
+                      <span class="composer-chip-label">Proof layer</span>
+                      <button type="button" class="composer-chip" data-proof-layer="case">Case snippet</button>
+                      <button type="button" class="composer-chip is-active" data-proof-layer="one_screen">One-screen proof</button>
+                      <button type="button" class="composer-chip" data-proof-layer="calculator">Calculator snapshot</button>
+                    </div>
+                    <p id="composerFocus" class="muted run-composer__framing"></p>
+                  </div>
+                </details>
+              </form>
+
+              <div id="runEndCard" class="run-end hidden" role="region" aria-label="Run summary"></div>
+            </div>
+
+            <div class="run-footer run-footer--centered">
+              <button id="finishBtn" class="secondary-btn" type="button" disabled>End conversation</button>
+              <button id="runReplayBackBtn" class="ghost-btn hidden" type="button">Back to history</button>
+            </div>
+          </div>
+
+          <dialog id="endRunConfirmDialog" class="end-run-dialog">
+            <form method="dialog" class="end-run-dialog__form">
+              <p id="endRunConfirmText" class="end-run-dialog__text">End this conversation? You'll see your coaching summary.</p>
+              <div class="end-run-dialog__actions">
+                <button type="submit" value="cancel" class="ghost-btn" id="endRunCancelBtn">Cancel</button>
+                <button type="submit" value="confirm" class="secondary-btn" id="endRunConfirmBtn">End conversation</button>
+              </div>
+            </form>
+          </dialog>
+        </section>
+
+        <section class="phase-panel hidden" id="analyticsPanel">
+          <header class="panel-header">
+            <p class="phase-label">Insight</p>
+            <h1>Analytics</h1>
+          </header>
+          <div class="launch-card">
+            <div class="split-row align-center analytics-head-row">
+              <div>
+                <p class="muted" id="analyticsGeneratedAt">Loading analytics...</p>
+              </div>
+              <div class="detail-actions">
+                <button id="refreshAnalyticsBtn" class="ghost-btn" type="button">Refresh</button>
+                <button id="backFromAnalyticsBtn" class="ghost-btn" type="button">Back</button>
+              </div>
+            </div>
+
+            <div class="analytics-grid" id="analyticsKpis">
+              <div class="run-insight-card analytics-kpi-card">
+                <div class="run-insight-head"><p class="phase-label">Meeting rate</p></div>
+                <div class="analytics-kpi-value" id="analyticsSuccessRate">—</div>
+                <div class="muted">Successful dialogues, where success = buyer agreed to a call or meeting</div>
+              </div>
+              <div class="run-insight-card analytics-kpi-card">
+                <div class="run-insight-head"><p class="phase-label">Finished runs</p></div>
+                <div class="analytics-kpi-value" id="analyticsFinishedRuns">—</div>
+              </div>
+              <div class="run-insight-card analytics-kpi-card">
+                <div class="run-insight-head"><p class="phase-label">Meetings booked</p></div>
+                <div class="analytics-kpi-value" id="analyticsSuccessfulDialogs">—</div>
+              </div>
+            </div>
+
+            <div class="run-insight-card">
+              <div class="run-insight-head"><p class="phase-label">Analytics slice</p></div>
+              <div class="analytics-filters analytics-filters--extended">
+                <select id="analyticsSideFilter" class="analytics-filter-select"></select>
+                <select id="analyticsProductFilter" class="analytics-filter-select"></select>
+                <select id="analyticsAggregateBy" class="analytics-filter-select">
+                  <option value="average">Average slice</option>
+                  <option value="group">By group</option>
+                  <option value="persona">By persona</option>
+                </select>
+                <details class="analytics-filters__secondary">
+                  <summary>More filters</summary>
+                  <div class="analytics-filters__secondary-body">
+                    <select id="analyticsSalesTypeFilter" class="analytics-filter-select"></select>
+                    <select id="analyticsInstrumentFilter" class="analytics-filter-select"></select>
+                    <select id="analyticsPersonaModeFilter" class="analytics-filter-select">
+                      <option value="general">General</option>
+                      <option value="group">Persona group</option>
+                      <option value="persona">Persona</option>
+                    </select>
+                    <select id="analyticsGroupFilter" class="analytics-filter-select"></select>
+                    <select id="analyticsPersonaFilter" class="analytics-filter-select"></select>
+                    <select id="analyticsSignalTypeFilter" class="analytics-filter-select"></select>
+                  </div>
+                </details>
+              </div>
+            </div>
+
+            <div class="run-insight-card analytics-funnel-card">
+              <div class="run-insight-head"><p class="phase-label">Funnel movement</p></div>
+              <div id="analyticsFunnelTable"></div>
+            </div>
+
+            <div class="run-insight-card">
+              <div class="run-insight-head"><p class="phase-label">Exact-slice note</p></div>
+              <div id="analyticsExactSliceNote"></div>
+            </div>
+
+            <div class="run-insight-card">
+              <div class="run-insight-head"><p class="phase-label">Stage transition reasons</p></div>
+              <div id="analyticsStageReasons"></div>
+            </div>
+
+            <div class="run-insight-card">
+              <div class="run-insight-head"><p class="phase-label">Analytical brief</p></div>
+              <div id="analyticsBrief"></div>
+            </div>
+
+            <details class="run-details analytics-detail-stack">
+              <summary>Detailed breakdown</summary>
+              <div class="run-details-body">
+                <div class="run-insight-card">
+                  <div class="run-insight-head"><p class="phase-label">Signal analytics</p></div>
+                  <div id="analyticsSignalTable"></div>
+                </div>
+
+                <div class="run-insight-card">
+                  <div class="run-insight-head"><p class="phase-label">By persona</p></div>
+                  <div id="analyticsPersonaTable"></div>
+                </div>
+
+                <div class="run-insight-card">
+                  <div class="run-insight-head">
+                    <p class="phase-label">Dialogues</p>
+                    <span id="analyticsDialogueCount" class="muted run-insight-meta"></span>
+                  </div>
+                  <div class="analytics-filters">
+                    <select id="filterPersona" class="analytics-filter-select">
+                      <option value="">All personas</option>
+                    </select>
+                    <select id="filterOutcome" class="analytics-filter-select">
+                      <option value="">All outcomes</option>
+                      <option value="booked">Meeting booked</option>
+                      <option value="not_booked">No meeting</option>
+                    </select>
+                    <select id="filterVerdict" class="analytics-filter-select">
+                      <option value="">All verdicts</option>
+                      <option value="PASS">Pass</option>
+                      <option value="PASS_WITH_NOTES">Pass with notes</option>
+                      <option value="FAIL">Fail</option>
+                      <option value="BLOCKER">Blocker</option>
+                    </select>
+                    <select id="sortDialogues" class="analytics-filter-select">
+                      <option value="date_desc">Newest first</option>
+                      <option value="date_asc">Oldest first</option>
+                      <option value="persona">By persona</option>
+                      <option value="outcome">Meeting booked first</option>
+                      <option value="score_desc">Score high → low</option>
+                      <option value="score_asc">Score low → high</option>
+                    </select>
+                  </div>
+                  <div id="analyticsRecentRuns"></div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </section>
+
+        <section class="phase-panel hidden" id="historyPanel">
+          <header class="panel-header">
+            <p class="phase-label">Archive</p>
+            <h1>History</h1>
+          </header>
+          <div class="launch-card">
+            <div class="split-row align-center analytics-head-row">
+              <div>
+                <p class="muted" id="historyMeta">Loading...</p>
+              </div>
+              <div class="detail-actions">
+                <button id="refreshHistoryBtn" class="ghost-btn" type="button">Refresh</button>
+                <button id="backFromHistoryBtn" class="ghost-btn" type="button">Back</button>
+              </div>
+            </div>
+            <div class="history-bulk-actions detail-actions hidden" id="historyBulkActions">
+              <button id="historySelectAllBtn" class="ghost-btn" type="button">Select all</button>
+              <button id="historyDeselectAllBtn" class="ghost-btn" type="button">Deselect all</button>
+              <button id="historyDownloadSelectedBtn" class="secondary-btn" type="button">Download selected</button>
+              <button id="historyDownloadAllBtn" class="ghost-btn" type="button">Download all</button>
+            </div>
+            <div id="historyList" class="history-list"></div>
+          </div>
+        </section>
+
+        <section class="phase-panel hidden" id="reviewPanel">
+          <header class="panel-header">
+            <p class="phase-label">Workspace</p>
+            <h1 id="reviewTitle">Review</h1>
+          </header>
+          <div id="assessment"></div>
+          <div class="run-footer">
+            <button id="startAnotherBtn" type="button">Start another</button>
+            <button id="backToHistoryBtn" class="ghost-btn hidden" type="button">Back to history</button>
+            <div class="run-footer__secondary-group">
+              <button id="downloadResultBtn" class="ghost-btn hidden" type="button">Download</button>
+              <button id="copyShareLinkBtn" class="ghost-btn hidden" type="button">Copy link</button>
+            </div>
+            <details id="sendResultDetail" class="hidden">
+              <summary>Send result email</summary>
+              <button id="sendResultBtn" class="ghost-btn hidden" type="button">Send</button>
+              <span id="sendResultStatus" class="muted result-status"></span>
+            </details>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="personaEditor" class="modal-shell hidden">
+      <div class="modal-card">
+        <div class="split-row">
+          <div>
+            <p class="phase-label">Persona editor</p>
+            <h2 id="personaEditorTitle">Add role</h2>
+          </div>
+          <button id="cancelPersonaBtn" class="ghost-btn" type="button">Close</button>
+        </div>
+
+        <form id="personaForm" class="persona-form">
+          <input type="hidden" name="id" />
+
+          <label class="field-group">
+            <span class="field-label">System prompt</span>
+            <textarea name="system_prompt" class="text-input" rows="8" placeholder="Paste the buyer system prompt here first"></textarea>
+          </label>
+
+          <label class="field-group">
+            <span class="field-label">Email subsystem prompt</span>
+            <textarea name="email_prompt" class="text-input" rows="5" placeholder="Add the email-specific behavior layer for this persona"></textarea>
+          </label>
+
+          <div class="split-row align-start">
+            <button id="promptExtractBtn" class="secondary-btn" type="button">Extract fields from prompt</button>
+            <span id="promptExtractStatus" class="muted extract-status"></span>
+          </div>
+
+          <div class="split-grid">
+            <label class="field-group">
+              <span class="field-label">Name</span>
+              <input name="name" class="text-input" />
+            </label>
+
+            <label class="field-group">
+              <span class="field-label">Role</span>
+              <input name="role" class="text-input" required />
+            </label>
+          </div>
+
+          <label class="field-group">
+            <span class="field-label">Role essence</span>
+            <textarea name="intro" class="text-input" rows="2"></textarea>
+          </label>
+
+          <div class="split-grid">
+            <label class="field-group">
+              <span class="field-label">Archetype</span>
+              <input name="archetype" class="text-input" />
+            </label>
+            <label class="field-group">
+              <span class="field-label">Tone</span>
+              <input name="tone" class="text-input" />
+            </label>
+          </div>
+
+          <label class="field-group">
+            <span class="field-label">Required fields JSON</span>
+            <textarea name="required_fields" class="text-input code-input" rows="8"></textarea>
+          </label>
+
+          <label class="field-group">
+            <span class="field-label">Signals JSON</span>
+            <textarea name="cards" class="text-input code-input" rows="14"></textarea>
+          </label>
+
+          <div class="editor-actions">
+            <button id="deletePersonaBtn" class="danger-btn hidden" type="button">Delete role</button>
+            <button id="cancelPersonaBtn2" class="secondary-btn" type="button">Cancel</button>
+            <button id="savePersonaBtn" type="submit">Save role</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="historyViewModal" class="modal-shell hidden">
+      <div class="modal-card history-view-modal-card">
+        <div class="split-row">
+          <div>
+            <p class="phase-label">Conversation</p>
+            <h2 id="historyViewTitle">—</h2>
+          </div>
+          <div class="detail-actions">
+            <a id="historyViewDownloadJson" class="ghost-btn" download>JSON</a>
+            <a id="historyViewDownloadMd" class="ghost-btn" download>Markdown</a>
+            <button id="historyViewClose" class="ghost-btn" type="button">Close</button>
+          </div>
+        </div>
+        <div id="historyViewMeta" class="muted history-view-meta"></div>
+        <div id="historyViewVerdict" class="history-view-verdict"></div>
+        <div id="historyViewCriteria" class="history-view-criteria"></div>
+        <div id="historyViewTranscript" class="history-view-transcript transcript"></div>
+      </div>
+    </div>
+
+    <footer class="app-footer">
+      <span id="appVersion" class="app-version muted">Version loading...</span>
+    </footer>
+
+    <script src="app.js?v=20260511"></script>
+  </body>
+</html>
