@@ -1,16 +1,14 @@
 {
   "version": 2,
   "name": "mellow-sales-sim-v4",
-  "env": {
-    "PORT": "3211",
-    "STORAGE_DRIVER": "file"
-  },
-  "buildCommand": "npm install",
   "functions": {
-    "server.js": {
-      "maxDuration": 900,
+    "api/index.js": {
+      "maxDuration": 300,
       "memory": 1024
     }
   },
-  "public": true
+  "routes": [
+    { "src": "/fonts/(.*)", "dest": "/fonts/$1" },
+    { "src": "/(.*)", "dest": "/api/index.js" }
+  ]
 }
