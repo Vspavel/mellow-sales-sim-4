@@ -1186,11 +1186,17 @@ function renderSystemSignalBubble() {
     <div class="brief-lines">
       ${signalVal ? `<div class="brief-line"><span class="brief-label">${escapeHtml(labels.signal)}</span><span class="brief-value">${escapeHtml(signalVal)}</span></div>` : ''}
       ${personaVal ? `<div class="brief-line brief-line--persona"><span class="brief-label">${escapeHtml(labels.persona)}</span><span class="brief-value">${escapeHtml(personaVal)}</span></div>` : ''}
-      ${copy.opener ? `<div class="brief-line"><span class="brief-label">${escapeHtml(labels.hint)}</span><span class="brief-value">${escapeHtml(copy.opener)}</span></div>` : ''}
+      ${copy.opener ? `<div class="brief-line"><span class="brief-label">${escapeHtml(labels.hint)}</span><span class="brief-value brief-value--wrap">${escapeHtml(copy.opener)}</span></div>` : ''}
     </div>
-    ${copy.opener ? `<button type="button" class="ghost-btn bubble--system__use-draft" data-action="use-as-draft" data-draft="${escapeHtml(copy.opener)}">${escapeHtml(copy.useDraftLabel)}</button>` : ''}
   `;
-  return wrap;
+  if (!copy.opener) return wrap;
+  const frag = document.createDocumentFragment();
+  frag.appendChild(wrap);
+  const footer = document.createElement('div');
+  footer.className = 'signal-brief-footer';
+  footer.innerHTML = `<button type="button" class="ghost-btn bubble--system__use-draft" data-action="use-as-draft" data-draft="${escapeHtml(copy.opener)}">${escapeHtml(copy.useDraftLabel)}</button>`;
+  frag.appendChild(footer);
+  return frag;
 }
 
 const REACTION_DELTA_MIN_FRACTION = 0.05;
@@ -1984,7 +1990,7 @@ function renderSignalCard() {
       <div class="brief-lines">
         ${signalVal ? `<div class="brief-line"><span class="brief-label">${escapeHtml(labels.signal)}</span><span class="brief-value">${escapeHtml(signalVal)}</span></div>` : ''}
         ${personaVal ? `<div class="brief-line brief-line--persona"><span class="brief-label">${escapeHtml(labels.persona)}</span><span class="brief-value">${escapeHtml(personaVal)}</span></div>` : ''}
-        ${hint ? `<div class="brief-line"><span class="brief-label">${escapeHtml(labels.hint)}</span><span class="brief-value">${escapeHtml(hint)}</span></div>` : ''}
+        ${hint ? `<div class="brief-line"><span class="brief-label">${escapeHtml(labels.hint)}</span><span class="brief-value brief-value--wrap">${escapeHtml(hint)}</span></div>` : ''}
       </div>
     </section>
   `;
