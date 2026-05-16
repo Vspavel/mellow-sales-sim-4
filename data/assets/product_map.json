@@ -22,7 +22,7 @@
         {
           "id": "scout",
           "label": "Scout",
-          "short_description": "AI contractor sourcing for business-side project leaders.",
+          "short_description": "it helps corporate clients (their managers seeking contractors) to Source (find and Match) new contractors upon their request",
           "fit_note": "Used before engagement to compress sourcing time and improve shortlist quality."
         }
       ]
@@ -35,13 +35,13 @@
         {
           "id": "cm",
           "label": "Contractor Management",
-          "short_description": "Operational infrastructure to organize, contract, and pay contractors while the client keeps direct contractor relationships.",
+          "short_description": "It is designed to work with contractors from developed countries (EU, UK, USA) for concluding direct customer-contractor contracts and operates on a fixed price subscription model pay-per-contractor-per-Month.",
           "fit_note": "Used during active contractor operations when the buyer wants workflow order without full legal outsourcing."
         },
         {
           "id": "cor",
           "label": "Contractor of Record",
-          "short_description": "Cross-border contractor payment and control infrastructure with Mellow as the contractor-of-record layer.",
+          "short_description": "It is designed to work with contractors from difficult geos (CIS, Asia, Africa) for concluding indirect customer-mellow-contractor contracts and operates on a pay-for-use model based on a percentage of the cost of the contractor's work.",
           "fit_note": "Used inside active contractor operations when the buyer needs reliability, auditability, and stronger ownership boundaries."
         }
       ]
@@ -54,7 +54,7 @@
         {
           "id": "radar",
           "label": "Radar",
-          "short_description": "AI-assisted project discovery and relevance matching for contractors.",
+          "short_description": "it helps b2b oriented independent contractors to Find and Win a new order/project correspondent to their skills, experience and price level",
           "fit_note": "Used before monetization to help contractors find relevant opportunities."
         }
       ]
@@ -67,7 +67,7 @@
         {
           "id": "mor",
           "label": "Merchant of Record",
-          "short_description": "Get-paid infrastructure that lets contractors invoice through Mellow legal entities and receive funds quickly.",
+          "short_description": "It is designed for contractors from difficult geos (CIS, Asia, Africa) for concluding b2b indirect contractor-mellow-customer contracts and operates on a pay-for-use model based on a percentage of the cost of the contractor's work.",
           "fit_note": "Used once work is active and the contractor needs payment and tax-document flow."
         }
       ]
