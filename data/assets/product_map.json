@@ -1,0 +1,76 @@
+{
+  "asset_id": "product-map",
+  "title": "Product map",
+  "source_label": "Source: seller_context.js + mellow-product-architecture-map-v1.md",
+  "version": "2026-05-14",
+  "summary": "Read-only map of Mellow across Demand Side and Supply Side, showing what exists before a deal starts and what operates inside an active deal.",
+  "overview": {
+    "main_question": "What Mellow products exist and where do they fit in the deal lifecycle?",
+    "definition": "Mellow is deal and contractor lifecycle infrastructure: it helps companies and contractors move from finding a fit to operating and getting paid inside a live contract structure.",
+    "not_mellow": [
+      "A standalone payment tool",
+      "A generic job board",
+      "A compliance agency sold without product infrastructure"
+    ]
+  },
+  "sections": [
+    {
+      "id": "demand_before_deal",
+      "side": "Demand",
+      "lifecycle_stage": "Before Deal",
+      "entries": [
+        {
+          "id": "scout",
+          "label": "Scout",
+          "short_description": "AI contractor sourcing for business-side project leaders.",
+          "fit_note": "Used before engagement to compress sourcing time and improve shortlist quality."
+        }
+      ]
+    },
+    {
+      "id": "demand_inside_deal",
+      "side": "Demand",
+      "lifecycle_stage": "Inside Deal",
+      "entries": [
+        {
+          "id": "cm",
+          "label": "Contractor Management",
+          "short_description": "Operational infrastructure to organize, contract, and pay contractors while the client keeps direct contractor relationships.",
+          "fit_note": "Used during active contractor operations when the buyer wants workflow order without full legal outsourcing."
+        },
+        {
+          "id": "cor",
+          "label": "Contractor of Record",
+          "short_description": "Cross-border contractor payment and control infrastructure with Mellow as the contractor-of-record layer.",
+          "fit_note": "Used inside active contractor operations when the buyer needs reliability, auditability, and stronger ownership boundaries."
+        }
+      ]
+    },
+    {
+      "id": "supply_before_deal",
+      "side": "Supply",
+      "lifecycle_stage": "Before Deal",
+      "entries": [
+        {
+          "id": "radar",
+          "label": "Radar",
+          "short_description": "AI-assisted project discovery and relevance matching for contractors.",
+          "fit_note": "Used before monetization to help contractors find relevant opportunities."
+        }
+      ]
+    },
+    {
+      "id": "supply_inside_deal",
+      "side": "Supply",
+      "lifecycle_stage": "Inside Deal",
+      "entries": [
+        {
+          "id": "mor",
+          "label": "Merchant of Record",
+          "short_description": "Get-paid infrastructure that lets contractors invoice through Mellow legal entities and receive funds quickly.",
+          "fit_note": "Used once work is active and the contractor needs payment and tax-document flow."
+        }
+      ]
+    }
+  ]
+}

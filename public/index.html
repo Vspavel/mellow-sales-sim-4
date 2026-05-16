@@ -39,6 +39,11 @@
             <button id="openPersonaSettingsBtn" class="sidebar-nav-btn" type="button">Persona settings</button>
             <button id="createPersonaBtn" class="sidebar-nav-btn" type="button">Buyer scenarios</button>
           </div>
+
+          <div class="sidebar-group">
+            <p class="sidebar-group-label">Learn</p>
+            <button id="openAssetsBtn" class="sidebar-nav-btn" type="button">Assets</button>
+          </div>
         </nav>
 
       </aside>
@@ -550,6 +555,14 @@
               <span id="sendResultStatus" class="muted result-status"></span>
             </details>
           </div>
+        </section>
+
+        <section class="phase-panel hidden" id="assetsPanel" aria-label="Assets">
+          <header class="panel-header">
+            <h1 class="assets-page__title">Product map</h1>
+            <p class="lead assets-page__question">Which Mellow product solves your problem now?</p>
+          </header>
+          <div id="assetsGrid" class="assets-grid" aria-live="polite"></div>
         </section>
       </main>
     </div>
