@@ -173,6 +173,9 @@ const historyMeta = document.getElementById('historyMeta');
 const historyList = document.getElementById('historyList');
 const historyBulkActions = document.getElementById('historyBulkActions');
 const openHistoryBtn = document.getElementById('openHistoryBtn');
+const openAssetsBtn = document.getElementById('openAssetsBtn');
+const assetsPanel = document.getElementById('assetsPanel');
+const assetsGrid = document.getElementById('assetsGrid');
 const backFromHistoryBtn = document.getElementById('backFromHistoryBtn');
 const refreshHistoryBtn = document.getElementById('refreshHistoryBtn');
 const historySelectAllBtn = document.getElementById('historySelectAllBtn');
@@ -235,6 +238,7 @@ const navPhaseButtons = [
   [navRunBtn, 'run'],
   [openAnalyticsBtn, 'analytics'],
   [openHistoryBtn, 'history'],
+  [openAssetsBtn, 'assets'],
   [openDoctrineSettingsBtn, 'settings'],
   [openSignalSettingsBtn, 'settings'],
   [openPersonaSettingsBtn, 'settings'],
@@ -301,6 +305,7 @@ function buildUrlForState() {
   const query = params.toString();
   if (state.phase === 'analytics') return '/analytics';
   if (state.phase === 'history') return '/history';
+  if (state.phase === 'assets') return '/assets';
   if (state.phase === 'settings') return `/settings${query ? `?${query}` : ''}`;
   if (state.phase === 'review' && state.session?.session_id) return `/share/${encodeURIComponent(state.session.session_id)}`;
   if (state.phase === 'run') return `/run${query ? `?${query}` : ''}`;
@@ -324,6 +329,7 @@ function showPhase(phase, options = {}) {
   analyticsPanel.classList.toggle('hidden', phase !== 'analytics');
   historyPanel.classList.toggle('hidden', phase !== 'history');
   settingsPanel.classList.toggle('hidden', phase !== 'settings');
+  assetsPanel.classList.toggle('hidden', phase !== 'assets');
   updateSidebarNav();
   if (!skipRoute) syncRoute(replace);
 }
@@ -331,6 +337,7 @@ function showPhase(phase, options = {}) {
 function sidebarActivePhase() {
   if (state.phase === 'analytics') return 'analytics';
   if (state.phase === 'history') return 'history';
+  if (state.phase === 'assets') return 'assets';
   if (state.phase === 'settings') return 'settings';
   return 'run';
 }
@@ -2815,6 +2822,10 @@ openAnalyticsBtn?.addEventListener('click', async () => {
     analyticsGeneratedAt.textContent = error.message || 'Failed to load analytics';
   }
 });
+openAssetsBtn?.addEventListener('click', async () => {
+  showPhase('assets');
+  await loadAndRenderAssets();
+});
 function openSettingsSurface(mode) {
   showPhase('settings');
   setSettingsMode(mode);
@@ -3340,7 +3351,7 @@ function readInitialRoute() {
   const params = new URLSearchParams(window.location.search);
   return {
     pathname: window.location.pathname,
-    phase: window.location.pathname === '/analytics' ? 'analytics' : window.location.pathname === '/history' ? 'history' : window.location.pathname.startsWith('/settings') ? 'settings' : window.location.pathname.startsWith('/run') ? 'run' : window.location.pathname.startsWith('/share/') ? 'review' : 'setup',
+    phase: window.location.pathname === '/analytics' ? 'analytics' : window.location.pathname === '/history' ? 'history' : window.location.pathname === '/assets' ? 'assets' : window.location.pathname.startsWith('/settings') ? 'settings' : window.location.pathname.startsWith('/run') ? 'run' : window.location.pathname.startsWith('/share/') ? 'review' : 'setup',
     personaId: params.get('persona') || '',
     side: params.get('side') || 'demand',
     product: params.get('product') || 'cor',
@@ -3431,6 +3442,79 @@ runSignalCard?.addEventListener('click', () => {
   if (sellerMessages().length > 0) runSignalCard.classList.toggle('is-collapsed');
 });
 
+let productMapCache = null;
+
+async function loadAndRenderAssets() {
+  if (productMapCache) { renderAssetsPage(productMapCache); return; }
+  assetsGrid.innerHTML = '<p class="muted">Loading…</p>';
+  try {
+    productMapCache = await api('api/assets/product-map');
+    renderAssetsPage(productMapCache);
+  } catch (e) {
+    assetsGrid.innerHTML = `<p class="muted">Failed to load product map: ${escapeHtml(e.message)}</p>`;
+  }
+}
+
+function renderAssetsPage(data) {
+  // Build 2×2 structure from flat sections array
+  // Columns: Demand (left) | Supply (right)
+  // Rows: Before Deal (top) | Inside Deal (bottom)
+  const sectionMap = {};
+  for (const section of (data.sections || [])) {
+    sectionMap[section.id] = section;
+  }
+
+  const quadrants = [
+    { id: 'demand_before_deal',  col: 'Demand Side',  row: 'Before a Deal Starts' },
+    { id: 'supply_before_deal',  col: 'Supply Side',  row: 'Before a Deal Starts' },
+    { id: 'demand_inside_deal',  col: 'Demand Side',  row: 'Inside an Active Deal' },
+    { id: 'supply_inside_deal',  col: 'Supply Side',  row: 'Inside an Active Deal' },
+  ];
+
+  const html = quadrants.map(({ id, col, row }) => {
+    const section = sectionMap[id];
+    if (!section) return '';
+    const entries = (section.entries || []).map((e) => `
+      <article class="assets-product-card" aria-label="${escapeHtml(e.label)}">
+        <div class="assets-product-card__summary">
+          <h3 class="assets-product-card__name">${escapeHtml(e.label)}</h3>
+          <p class="assets-product-card__fit">${escapeHtml(e.fit_note)}</p>
+          <button class="assets-product-card__toggle" type="button" aria-expanded="false">
+            <span class="assets-product-card__toggle-label">Learn more</span>
+          </button>
+        </div>
+        <div class="assets-product-card__detail" hidden>
+          <p class="assets-product-card__desc">${escapeHtml(e.short_description)}</p>
+        </div>
+      </article>
+    `).join('');
+
+    return `
+      <div class="assets-quadrant" data-col="${escapeHtml(col)}" data-row="${escapeHtml(row)}">
+        <header class="assets-quadrant__header">
+          <span class="assets-quadrant__side">${escapeHtml(col)}</span>
+          <span class="assets-quadrant__stage">${escapeHtml(row)}</span>
+        </header>
+        ${entries}
+      </div>
+    `;
+  }).join('');
+
+  assetsGrid.innerHTML = html;
+
+  // Wire expand/collapse toggle
+  assetsGrid.querySelectorAll('.assets-product-card__toggle').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const card   = btn.closest('.assets-product-card');
+      const detail = card.querySelector('.assets-product-card__detail');
+      const open   = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!open));
+      btn.querySelector('.assets-product-card__toggle-label').textContent = open ? 'Learn more' : 'Show less';
+      detail.hidden = open;
+    });
+  });
+}
+
 // Init
 const initialRoute = readInitialRoute();
 state.selectedSide = initialRoute.side || 'demand';
@@ -3478,6 +3562,11 @@ Promise.all([loadDoctrineConfig(), loadPersonas()]).then(async () => {
   if (initialRoute.phase === 'settings') {
     showPhase('settings', { replace: true });
     setSettingsMode(state.settingsMode);
+    return;
+  }
+  if (initialRoute.phase === 'assets') {
+    showPhase('assets', { replace: true });
+    await loadAndRenderAssets();
     return;
   }
   if (initialRoute.phase === 'run' && state.session) {
@@ -3529,6 +3618,11 @@ window.addEventListener('popstate', async () => {
     renderPersonaDropdown();
     setSettingsMode(state.settingsMode);
     showPhase('settings', { skipRoute: true });
+    return;
+  }
+  if (route.phase === 'assets') {
+    showPhase('assets', { skipRoute: true });
+    await loadAndRenderAssets();
     return;
   }
   if (route.personaId && route.personaId !== state.selectedPersonaId) {
